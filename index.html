@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UrbanThread - Streetwear Fashion</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .product-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .product-card:hover { transform: scale(1.05); box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25); }
+  </style>
+</head>
+<body class="bg-zinc-950 text-white">
+
+  <!-- Navbar -->
+  <nav class="bg-black sticky top-0 z-50 border-b border-zinc-800">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-fire-flame-curved text-4xl text-orange-500"></i>
+        <h1 class="text-3xl font-bold tracking-tighter">UrbanThread</h1>
+      </div>
+      <div class="hidden md:flex gap-8 text-lg">
+        <a href="#" class="hover:text-orange-400">Shop</a>
+        <a href="#" class="hover:text-orange-400">New Drops</a>
+        <a href="#" class="hover:text-orange-400">Sale</a>
+        <a href="#" class="hover:text-orange-400">About</a>
+      </div>
+      <button onclick="toggleCart()" class="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 px-6 py-3 rounded-2xl font-medium">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span id="cart-count" class="bg-white text-black text-sm font-bold w-6 h-6 rounded-full flex items-center justify-center">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="bg-gradient-to-br from-zinc-900 to-black py-28 text-center">
+    <div class="max-w-5xl mx-auto px-6">
+      <h2 class="text-6xl md:text-7xl font-bold tracking-tighter mb-4">DROP OF THE WEEK</h2>
+      <p class="text-2xl text-zinc-400 mb-10">Limited edition streetwear • Ships same day</p>
+      <button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})" 
+              class="bg-white text-black px-12 py-5 rounded-3xl text-xl font-bold hover:scale-105 transition">
+        Shop Latest Drops →
+      </button>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section id="shop" class="max-w-7xl mx-auto px-6 py-20">
+    <h2 class="text-4xl font-bold text-center mb-12">Latest Drops</h2>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8" id="products-grid"></div>
+  </section>
+
+  <!-- Cart Modal -->
+  <div id="cart-modal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-[100]">
+    <div class="bg-zinc-900 rounded-3xl w-full max-w-lg mx-4">
+      <div class="px-8 py-6 border-b border-zinc-700 flex justify-between items-center">
+        <h3 class="text-3xl font-bold">Your Bag</h3>
+        <button onclick="toggleCart()" class="text-4xl text-zinc-400 hover:text-white">×</button>
+      </div>
+      <div id="cart-items" class="p-8 max-h-[420px] overflow-auto"></div>
+      <div class="px-8 py-6 border-t border-zinc-700 flex justify-between text-2xl font-bold">
+        <span>Total</span>
+        <span id="cart-total">$0</span>
+      </div>
+      <div class="p-8">
+        <button onclick="showCheckout()" class="w-full bg-orange-500 hover:bg-orange-600 py-6 rounded-3xl text-xl font-bold">Proceed to Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-[100]">
+    <div class="bg-zinc-900 rounded-3xl w-full max-w-md mx-4 p-10">
+      <h2 class="text-4xl font-bold mb-8">Checkout</h2>
+      <form id="checkout-form" onsubmit="handleSubmit(event)">
+        <div class="space-y-6">
+          <div>
+            <label class="block text-sm mb-2">Full Name</label>
+            <input type="text" required class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-orange-500" placeholder="Alex Rivera">
+          </div>
+          <div>
+            <label class="block text-sm mb-2">Email</label>
+            <input type="email" required class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-orange-500" placeholder="you@email.com">
+          </div>
+          <div>
+            <label class="block text-sm mb-2">Shipping Address</label>
+            <textarea required rows="3" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-orange-500" placeholder="123 Street, City"></textarea>
+          </div>
+          <div>
+            <label class="block text-sm mb-2">Card Number (demo)</label>
+            <input type="text" required maxlength="16" value="4242424242424242" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-orange-500">
+          </div>
+        </div>
+        <button type="submit" class="mt-10 w-full bg-white text-black py-6 rounded-3xl text-xl font-bold hover:bg-orange-400">Pay Now • <span id="checkout-total">$0</span></button>
+      </form>
+      <button onclick="hideCheckout()" class="mt-6 text-zinc-400 w-full">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Thank You Page -->
+  <div id="thank-you-page" class="hidden fixed inset-0 bg-zinc-950 z-[200] flex items-center justify-center">
+    <div class="text-center max-w-lg px-6">
+      <div class="mx-auto mb-10 w-28 h-28 bg-orange-500/20 text-orange-500 rounded-full flex items-center justify-center text-7xl">🎉</div>
+      <h1 class="text-6xl font-bold mb-4">Order Confirmed!</h1>
+      <p class="text-2xl text-zinc-400 mb-2">Thank you for shopping with UrbanThread</p>
+      <p class="text-3xl font-semibold text-orange-400 mb-8">Order #<span id="order-number">UT-458291</span></p>
+      <p class="text-zinc-400 mb-16">We’ve sent the confirmation to your email.<br>Your drip is on the way 🔥</p>
+      <button onclick="backToShop()" class="bg-orange-500 hover:bg-orange-600 px-16 py-6 rounded-3xl text-2xl font-bold">Keep Shopping</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-black py-16 border-t border-zinc-800">
+    <div class="max-w-7xl mx-auto px-6 text-center text-zinc-500">
+      © 2026 UrbanThread • Built as a demo project
+    </div>
+  </footer>
+
+  <script>
+    const products = [
+      { id: 1, name: "Oversized Hoodie", price: 69.99, img: "https://picsum.photos/id/1011/600/600" },
+      { id: 2, name: "High-Top Sneakers", price: 89.99, img: "https://picsum.photos/id/1005/600/600" },
+      { id: 3, name: "Cargo Pants Black", price: 54.99, img: "https://picsum.photos/id/133/600/600" },
+      { id: 4, name: "Embroidered Cap", price: 24.99, img: "https://picsum.photos/id/201/600/600" }
+    ];
+
+    let cart = [];
+
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      grid.innerHTML = products.map(p => `
+        <div class="product-card bg-zinc-900 rounded-3xl overflow-hidden">
+          <img src="${p.img}" alt="${p.name}" class="w-full aspect-square object-cover">
+          <div class="p-6">
+            <h3 class="text-2xl font-semibold">${p.name}</h3>
+            <p class="text-orange-400 text-3xl font-bold mt-2">$${p.price}</p>
+            <button onclick="addToCart(${p.id})" 
+                    class="mt-6 w-full bg-white text-black py-4 rounded-3xl font-bold hover:bg-orange-500 hover:text-white transition">
+              Add to Bag
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      cart.push(product);
+      updateCartCount();
+      alert(`${product.name} added to your bag! 🔥`);
+    }
+
+    function updateCartCount() {
+      document.getElementById('cart-count').textContent = cart.length;
+    }
+
+    function toggleCart() {
+      const modal = document.getElementById('cart-modal');
+      if (modal.classList.contains('hidden')) {
+        let html = '';
+        let total = 0;
+        cart.forEach((item, i) => {
+          total += item.price;
+          html += `
+            <div class="flex gap-4 mb-8">
+              <img src="${item.img}" class="w-20 h-20 object-cover rounded-2xl">
+              <div class="flex-1">
+                <p class="font-semibold">${item.name}</p>
+                <p class="text-orange-400">$${item.price}</p>
+              </div>
+              <button onclick="removeFromCart(${i}); toggleCart()" class="text-3xl text-red-400">×</button>
+            </div>`;
+        });
+        if (cart.length === 0) html = `<p class="text-center py-20 text-zinc-500 text-xl">Your bag is empty</p>`;
+        document.getElementById('cart-items').innerHTML = html;
+        document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCartCount();
+    }
+
+    function showCheckout() {
+      toggleCart();
+      const modal = document.getElementById('checkout-modal');
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      document.getElementById('checkout-total').textContent = `$${total.toFixed(2)}`;
+      modal.classList.remove('hidden');
+    }
+
+    function hideCheckout() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      hideCheckout();
+      const thankYou = document.getElementById('thank-you-page');
+      document.getElementById('order-number').textContent = 'UT-' + Math.floor(100000 + Math.random() * 900000);
+      thankYou.classList.remove('hidden');
+      cart = [];
+      updateCartCount();
+    }
+
+    function backToShop() {
+      document.getElementById('thank-you-page').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Initialize
+    window.onload = renderProducts;
+  </script>
+</body>
+</html>
